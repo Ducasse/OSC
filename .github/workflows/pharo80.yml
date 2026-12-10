@@ -20,7 +20,7 @@ jobs:
       - uses: hpi-swa/setup-smalltalkCI@v1
         id: smalltalkci
         with:
-          smalltalk-image: Pharo64-8.0
-      - run: smalltalkci -s Pharo64-8.0
+          smalltalk-image: Pharo64-12
+      - run: smalltalkci -s Pharo64-12
         shell: bash
         timeout-minutes: 15
