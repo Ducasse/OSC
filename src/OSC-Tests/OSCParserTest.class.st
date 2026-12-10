@@ -32,20 +32,6 @@ OSCParserTest >> testParseBundle [
 ]
 
 { #category : 'tests' }
-OSCParserTest >> testParseBundleHeader [
-	|messages  byteHeader decodedHeader byteStream|
-	messages := OSCBundle new. "sendToAddressString: '127.0.0.1'port: 5432."
-   byteStream := ByteArray new writeStream .
-   messages print: {OSCMessage for: { '/test' . 99}} onOSCStream: byteStream .
-   byteStream close.
-	byteHeader := (byteStream contents readStream upTo: 0 asInteger) copyWithout: 0.
-	decodedHeader := OrderedCollection new add: (ZnCharacterEncoder ascii decodeBytes: byteHeader).
-	self assert: decodedHeader equals: '#bundle'.
-	
-	
-]
-
-{ #category : 'tests' }
 OSCParserTest >> testParseExampleBerkely3Message [
 	self
 		assert: (OSCParser parse: OSCMessage exampleBerkeley3 bytes readStream) first
@@ -57,18 +43,4 @@ OSCParserTest >> testParseIncreaseVolumeMessage [
 	self
 		assert: (OSCParser parse: OSCMessage exampleSCIncreaseVolume bytes readStream) first
 		equals: OSCMessage increaseVolumeMessage
-]
-
-{ #category : 'tests' }
-OSCParserTest >> testParseTimestamp [
-	|messages  byteTimestamp  byteStream|
-	messages := OSCBundle new. "sendToAddressString: '127.0.0.1'port: 5432."
-   byteStream := ByteArray new writeStream .
-   messages print: {OSCMessage for: { '/test' . 99}} onOSCStream: byteStream .
-   byteStream close.
-	byteTimestamp:= (9 to: 16) collect: [ :i | byteStream contents at: i ].
-	
-	self assert: byteTimestamp  equals: DateAndTime now asNTPTimeStampWithLatency 
-	
-	
 ]

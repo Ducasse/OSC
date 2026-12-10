@@ -9,7 +9,8 @@ Class {
 		'socket',
 		'messageQueue',
 		'responsePeriod',
-		'messageCallback'
+		'messageCallback',
+		'port'
 	],
 	#category : 'OSC-Kernel',
 	#package : 'OSC',
@@ -41,6 +42,7 @@ OSCServer >> initialize [
 OSCServer >> listenOnPort: aPort [
 	| buffer bytesReceived |
 	self terminate.
+	port := aPort.
 	socket := (Socket udpCreateIfFail: [self error: 'Problems connecting to:',aPort asString]) setPort: aPort.
 	process := 
 	[
@@ -56,7 +58,8 @@ OSCServer >> listenOnPort: aPort [
 
 { #category : 'accessing' }
 OSCServer >> messageCalback: aBlockWith2Arguments [
-	messageCallback := aBlockWith2Arguments
+	"Misspelled, kept for compatibility. Use messageCallback:"
+	self messageCallback: aBlockWith2Arguments
 ]
 
 { #category : 'accessing' }
@@ -65,19 +68,33 @@ OSCServer >> messageCallback [
 ]
 
 { #category : 'accessing' }
+OSCServer >> messageCallback: aBlockWith2Arguments [
+	messageCallback := aBlockWith2Arguments
+]
+
+{ #category : 'accessing' }
 OSCServer >> nextMessage [
 	^ messageQueue next
+]
+
+{ #category : 'accessing' }
+OSCServer >> port [
+	^ port
 ]
 
 { #category : 'action' }
 OSCServer >> receive: aByteStream [
 
-	(OSCParser parse: aByteStream) do: [ :eachMessageArray |
-		"| paramAddress |
-		paramAddress := ((eachMessageArray first) findTokens: $/) at: 2."
+	| parsed |
+	"A malformed datagram must not kill the receiving process: drop it."
+	parsed := [ OSCParser parse: aByteStream ]
+		on: OSCParseError
+		do: [ :error |
+			('OSC: dropped malformed packet: ' , error messageText) traceCr.
+			#() ].
+	parsed do: [ :eachMessageArray |
 		messageQueue nextPut: eachMessageArray.
-		messageCallback value: eachMessageArray first value: (eachMessageArray at: 2 ifAbsent: [nil]) ].
-	Delay forMilliseconds: responsePeriod
+		messageCallback value: eachMessageArray first value: (eachMessageArray at: 2 ifAbsent: [ nil ]) ]
 ]
 
 { #category : 'initialize-release' }
