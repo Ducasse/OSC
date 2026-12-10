@@ -126,6 +126,21 @@ OSCJReceiver >> disconnect [
 ]
 
 { #category : 'private' }
+OSCJReceiver >> dispatch: aPacket [
+
+	| snapshot allListeners byAddress |
+	snapshot := mutex critical: [
+			            {
+				            listeners copy.
+				            addressListeners copy } ].
+	allListeners := snapshot first.
+	byAddress := snapshot last.
+	aPacket isBundle
+		ifTrue: [ self dispatchBundle: aPacket to: allListeners addressed: byAddress ]
+		ifFalse: [ self dispatchMessage: aPacket to: allListeners addressed: byAddress ]
+]
+
+{ #category : 'private' }
 OSCJReceiver >> dispatchBundle: aBundle to: allListeners addressed: byAddress [
 
 	allListeners do: [ :each | each oscBundleReceived: aBundle ].

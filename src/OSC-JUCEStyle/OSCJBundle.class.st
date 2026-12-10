@@ -47,6 +47,16 @@ OSCJBundle >> = anObject [
 		  timeTag = anObject timeTag and: [ elements = anObject elements ] ]
 ]
 
+{ #category : 'adding' }
+OSCJBundle >> addElement: aMessageOrBundle [
+
+	({
+		 OSCJMessage.
+		 self class } includes: aMessageOrBundle class) ifFalse: [
+		^ OSCJFormatError signal: 'A bundle element must be an OSCJMessage or an OSCJBundle' ].
+	elements add: aMessageOrBundle
+]
+
 { #category : 'converting' }
 OSCJBundle >> asByteArray [
 	"The OSC 1.0 wire format."

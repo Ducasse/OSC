@@ -36,6 +36,19 @@ OSCJEncoder >> pad [
 ]
 
 { #category : 'writing' }
+OSCJEncoder >> writeArgument: anArgument [
+
+	anArgument isInt32 ifTrue: [ ^ self writeInt32: anArgument int32 ].
+	anArgument isFloat32 ifTrue: [ ^ stream nextPutAll: (anArgument float32 asIEEE32BitWord asByteArrayOfSize: 4) ].
+	anArgument isString ifTrue: [ ^ self writeString: anArgument string ].
+	anArgument isColour ifTrue: [ ^ stream nextPutAll: (anArgument colour asInt32 asByteArrayOfSize: 4) ].
+	anArgument isBlob ifFalse: [ ^ self ].
+	self writeInt32: anArgument blob size.
+	stream nextPutAll: anArgument blob.
+	^ self pad
+]
+
+{ #category : 'writing' }
 OSCJEncoder >> writeBundle: aBundle [
 
 	self writeString: '#bundle'.

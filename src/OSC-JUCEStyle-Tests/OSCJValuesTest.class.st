@@ -35,6 +35,22 @@ OSCJValuesTest >> testArgumentGettersAnswerDefaultsForWrongType [
 ]
 
 { #category : 'tests' }
+OSCJValuesTest >> testBundleBuilding [
+
+	| bundle inner |
+	bundle := OSCJBundle new.
+	self assert: bundle timeTag isImmediately.
+	inner := OSCJBundle new.
+	bundle
+		addElement: (OSCJMessage address: '/a');
+		addElement: inner.
+	self assert: bundle size equals: 2.
+	self assert: bundle elements first isMessage.
+	self assert: bundle elements last isBundle.
+	self should: [ bundle addElement: 3 ] raise: OSCJFormatError
+]
+
+{ #category : 'tests' }
 OSCJValuesTest >> testColourPacking [
 
 	| colour |

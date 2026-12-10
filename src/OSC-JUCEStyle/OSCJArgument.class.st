@@ -34,6 +34,19 @@ OSCJArgument class >> float32: aNumber [
 ]
 
 { #category : 'instance creation' }
+OSCJArgument class >> from: anObject [
+	"Answer an argument for a plain Smalltalk value, or anObject itself when it already is an OSCJArgument."
+
+	anObject class == self ifTrue: [ ^ anObject ].
+	anObject isInteger ifTrue: [ ^ self int32: anObject ].
+	anObject isFloat ifTrue: [ ^ self float32: anObject ].
+	anObject isString ifTrue: [ ^ self string: anObject asString ].
+	anObject class == ByteArray ifTrue: [ ^ self blob: anObject ].
+	anObject class == OSCJColour ifTrue: [ ^ self colour: anObject ].
+	^ OSCJFormatError signal: ('Cannot make an OSC argument from {1}' format: { anObject printString })
+]
+
+{ #category : 'instance creation' }
 OSCJArgument class >> int32: anInteger [
 
 	(anInteger isInteger and: [ anInteger between: -16r80000000 and: 16r7FFFFFFF ]) ifFalse: [
@@ -148,4 +161,11 @@ OSCJArgument >> type [
 	"The OSC type tag character: $i $f $s $b or $r."
 
 	^ type
+]
+
+{ #category : 'evaluating' }
+OSCJArgument >> value [
+	"The raw Smalltalk value, whatever the type."
+
+	^ value
 ]

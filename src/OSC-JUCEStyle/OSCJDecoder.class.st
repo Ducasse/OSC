@@ -28,6 +28,18 @@ OSCJDecoder >> atEnd [
 	^ position > limit
 ]
 
+{ #category : 'decoding' }
+OSCJDecoder >> decode: aByteArray [
+
+	aByteArray class == ByteArray ifFalse: [ ^ OSCJFormatError signal: 'OSC data must be a ByteArray' ].
+	bytes := aByteArray.
+	position := 1.
+	limit := aByteArray size.
+	limit \\ 4 = 0 ifFalse: [ ^ OSCJFormatError signal: 'OSC packet size must be a multiple of 4' ].
+	limit = 0 ifTrue: [ ^ OSCJFormatError signal: 'Empty OSC packet' ].
+	^ self readPacket
+]
+
 { #category : 'private' }
 OSCJDecoder >> ensureAvailable: aCount [
 
@@ -63,6 +75,24 @@ OSCJDecoder >> readBlobBytes [
 ]
 
 { #category : 'reading' }
+OSCJDecoder >> readBundle [
+
+	| bundle size |
+	self readString = '#bundle' ifFalse: [ ^ OSCJFormatError signal: 'Bad OSC bundle header' ].
+	self ensureAvailable: 8.
+	bundle := OSCJBundle timeTag: (OSCJTimeTag raw: (bytes copyFrom: position to: position + 7) asInteger).
+	position := position + 8.
+	[ self atEnd ] whileFalse: [
+			size := self readInt32.
+			(size > 0 and: [ size \\ 4 = 0 ]) ifFalse: [
+				^ OSCJFormatError signal: ('Bad OSC bundle element size: {1}' format: { size printString }) ].
+			self ensureAvailable: size.
+			bundle addElement: (self class new decode: (bytes copyFrom: position to: position + size - 1)).
+			position := position + size ].
+	^ bundle
+]
+
+{ #category : 'reading' }
 OSCJDecoder >> readInt32 [
 
 	| unsigned |
@@ -84,6 +114,16 @@ OSCJDecoder >> readMessage [
 	tags allButFirst do: [ :each |
 		message addArgument: (self readArgumentOfType: each) ].
 	^ message
+]
+
+{ #category : 'reading' }
+OSCJDecoder >> readPacket [
+
+	| first |
+	first := bytes first.
+	first = 35 ifTrue: [ ^ self readBundle ].
+	first = 47 ifTrue: [ ^ self readMessage ].
+	^ OSCJFormatError signal: 'An OSC packet must start with / or #bundle'
 ]
 
 { #category : 'reading' }

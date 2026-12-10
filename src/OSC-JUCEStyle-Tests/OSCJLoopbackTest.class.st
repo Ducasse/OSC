@@ -50,6 +50,24 @@ OSCJLoopbackTest >> tearDown [
 ]
 
 { #category : 'tests' }
+OSCJLoopbackTest >> testAddressListenerGetsMatchingMessagesOnly [
+
+	| matching |
+	matching := OrderedCollection new.
+	receiver onAddress: '/synth/1/freq' do: [ :m |
+			matching add: m.
+			arrival signal ].
+	receiver addListener: (OSCJBlockListener onMessage: [ :m | arrival signal ]).
+	sender send: '/synth/2/freq' with: 1.
+	sender send: '/synth/*/freq' with: 2.
+	sender send: '/synth/1/freq' with: 3.
+	"3 signals from the catch-all listener + 2 from the address listener"
+	self awaitArrivals: 5.
+	self assert: matching size equals: 2.
+	self assert: (matching collect: [ :m | m arguments first int32 ] as: Array) equals: #( 2 3 )
+]
+
+{ #category : 'tests' }
 OSCJLoopbackTest >> testBundleIsFlattenedToMessageListeners [
 
 	| bundleListener bundle |

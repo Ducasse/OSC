@@ -97,3 +97,19 @@ OSCJColour >> printOn: aStream [
 OSCJColour >> red [
 	^ red
 ]
+
+{ #category : 'initialization' }
+OSCJColour >> setRed: r green: g blue: b alpha: a [
+
+	{
+		r.
+		g.
+		b.
+		a } do: [ :each |
+			(each isInteger and: [ each between: 0 and: 255 ]) ifFalse: [
+				OSCJFormatError signal: ('Colour component out of range 0..255: {1}' format: { each printString }) ] ].
+	red := r.
+	green := g.
+	blue := b.
+	alpha := a
+]

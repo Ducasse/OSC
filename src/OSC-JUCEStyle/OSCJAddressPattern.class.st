@@ -28,6 +28,22 @@ OSCJAddressPattern class >> fromString: aString [
 	^ self basicNew setString: aString
 ]
 
+{ #category : 'private' }
+OSCJAddressPattern class >> tokenise: aString [
+	"Split an address into its parts, validating it. Answer an Array of Strings."
+
+	| parts |
+	aString isString ifFalse: [ ^ OSCJFormatError signal: 'OSC address must be a string' ].
+	aString isEmpty ifTrue: [ ^ OSCJFormatError signal: 'OSC address cannot be empty' ].
+	aString first = $/ ifFalse: [ ^ OSCJFormatError signal: 'OSC address must start with a forward slash' ].
+	parts := (aString substrings: '/') asArray.
+	parts do: [ :part |
+			part do: [ :c |
+					((c asInteger between: 32 and: 126) and: [ (self disallowedCharacters includes: c) not ]) ifFalse: [
+						^ OSCJFormatError signal: ('Character not allowed in OSC address: {1}' format: { c printString }) ] ] ].
+	^ parts
+]
+
 { #category : 'comparing' }
 OSCJAddressPattern >> = anObject [
 

@@ -50,6 +50,13 @@ OSCJPatternMatcher >> match [
 ]
 
 { #category : 'private' }
+OSCJPatternMatcher >> matchAlternatives: someStrings after: patternIndex target: targetIndex [
+
+	^ someStrings anySatisfy: [ :each |
+		  (self target: targetIndex startsWith: each) and: [ self matchPattern: patternIndex target: targetIndex + each size ] ]
+]
+
+{ #category : 'private' }
 OSCJPatternMatcher >> matchCharSet: aCollection negated: negated after: patternIndex target: targetIndex [
 
 	| found |
@@ -58,6 +65,35 @@ OSCJPatternMatcher >> matchCharSet: aCollection negated: negated after: patternI
 	found := aCollection includes: (target at: targetIndex).
 	found = negated ifTrue: [ ^ false ].
 	^ self matchPattern: patternIndex target: targetIndex + 1
+]
+
+{ #category : 'private' }
+OSCJPatternMatcher >> matchCharSetAt: start target: targetIndex [
+	"start is the index just after the opening bracket."
+
+	| set negated skipUntil |
+	set := OrderedCollection new.
+	negated := false.
+	skipUntil := 0.
+	start to: pattern size do: [ :i |
+			| c |
+			i > skipUntil ifTrue: [
+					c := pattern at: i.
+					c = $] ifTrue: [
+							^ self
+								  matchCharSet: set
+								  negated: negated
+								  after: i + 1
+								  target: targetIndex ].
+					c = $-
+						ifTrue: [
+								skipUntil := self addRangeTo: set at: i.
+								skipUntil ifNil: [ ^ false ] ]
+						ifFalse: [
+								(c = $! and: [ set isEmpty and: [ negated not ] ])
+									ifTrue: [ negated := true ]
+									ifFalse: [ set add: c ] ] ] ].
+	^ false
 ]
 
 { #category : 'private' }
