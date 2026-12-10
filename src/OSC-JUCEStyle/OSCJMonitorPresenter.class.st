@@ -50,6 +50,12 @@ OSCJMonitorPresenter >> addLine: aString [
 	logList selectIndex: log size
 ]
 
+{ #category : 'simple dialog helpers' }
+OSCJMonitorPresenter >> alert: aString [
+
+	UIManager default alert: aString title: 'OSC'
+]
+
 { #category : 'actions' }
 OSCJMonitorPresenter >> clearButtonClicked [
 
@@ -104,6 +110,38 @@ OSCJMonitorPresenter >> disconnect [
 	receiver disconnect
 		ifTrue: [ connectButton label: 'Connect' ]
 		ifFalse: [ self alert: 'An unknown error occurred while trying to disconnect from the UDP port.' ]
+]
+
+{ #category : 'initialization' }
+OSCJMonitorPresenter >> initializePresenters [
+
+	log := OrderedCollection new.
+	receiver := OSCJReceiver new.
+	portField := self newTextInput
+		             text: self class defaultPort printString;
+		             yourself.
+	connectButton := self newButton
+		                 label: 'Connect';
+		                 action: [ self connectButtonClicked ];
+		                 yourself.
+	clearButton := self newButton
+		               label: 'Clear';
+		               action: [ self clearButtonClicked ];
+		               yourself.
+	statusLabel := self newLabel.
+	logList := self newList.
+	self updateConnectionStatusLabel.
+	self setUpReceiver
+]
+
+{ #category : 'initialization' }
+OSCJMonitorPresenter >> initializeWindow: aWindowPresenter [
+
+	super initializeWindow: aWindowPresenter.
+	aWindowPresenter
+		title: 'OSC Monitor';
+		initialExtent: 700 @ 400;
+		whenClosedDo: [ receiver disconnect ]
 ]
 
 { #category : 'testing' }
