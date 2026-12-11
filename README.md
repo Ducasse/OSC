@@ -23,3 +23,27 @@ Metacello new
   repository: 'github://Ducasse/OSC/src';
   load.
 ```
+
+## OSCJ: a JUCE-style API
+
+OSCJ is a second API, modelled on the [JUCE `juce_osc` module](https://juce.com/tutorials/tutorial_osc_sender_receiver/). Its classes (`OSCJSender`, `OSCJReceiver`, `OSCJMessage`, `OSCJBundle`, ...) live in `OSC-JUCEStyle` and carry an `OSCJ` prefix, so they never clash with the legacy classes. The default group loads only the legacy packages.
+
+```smalltalk
+Metacello new
+  baseline: 'OSC';
+  repository: 'github://Ducasse/OSC/src';
+  load: #('JUCEStyle').
+
+sender := OSCJSender new.
+sender connectTo: '127.0.0.1' port: 9001.
+sender send: '/rotaryknob' with: 0.5.
+
+receiver := OSCJReceiver new.
+receiver connectToPort: 9001.
+receiver onAddress: '/rotaryknob' do: [ :m | (m at: 1) float32 traceCr ].
+```
+
+- Why OSCJ exists: [doc/Why-OSCJ.md](doc/Why-OSCJ.md)
+- Full tutorial and JUCE-to-Pharo mapping: [doc/Tutorial-OSC-Sender-Receiver.md](doc/Tutorial-OSC-Sender-Receiver.md)
+
+
